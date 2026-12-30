@@ -93,5 +93,11 @@ document.getElementById("info").innerText=a.data.map(x=>x.account_type.toUpperCa
 }).catch(e=>{document.getElementById("info").innerText="Login expired. Tap Login again.";});
 } 
 </script>
+  if(saved){
+document.querySelectorAll("button").forEach(b=>{if(b.innerText.includes("Login"))b.style.display="none";});
+const d=document.createElement("div");
+d.innerHTML='<br><button onclick="location.href=\'https://app.deriv.com/cashier/deposit\'" style="background:green;color:white;padding:15px;border:0;border-radius:10px;width:80%;font-size:18px">💰 Deposit</button><br><br><button onclick="location.href=\'https://app.deriv.com/cashier/withdrawal\'" style="background:#444;color:white;padding:15px;border:0;border-radius:10px;width:80%;font-size:18px">🏧 Withdraw</button><br><br><button onclick="localStorage.removeItem(\'access_token\');location.reload()" style="background:white;color:black;padding:12px;border:0;border-radius:10px;width:80%;font-size:16px">Logout</button>';
+document.body.appendChild(d);
+}
 </body>
 </html>
