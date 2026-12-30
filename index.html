@@ -99,6 +99,15 @@ const d=document.createElement("div");
 d.innerHTML='<br><button onclick="location.href=\'https://app.deriv.com/cashier/deposit\'" style="background:green;color:white;padding:15px;border:0;border-radius:10px;width:80%;font-size:18px">💰 Deposit</button><br><br><button onclick="location.href=\'https://app.deriv.com/cashier/withdrawal\'" style="background:#444;color:white;padding:15px;border:0;border-radius:10px;width:80%;font-size:18px">🏧 Withdraw</button><br><br><button onclick="localStorage.removeItem(\'access_token\');location.reload()" style="background:white;color:black;padding:12px;border:0;border-radius:10px;width:80%;font-size:16px">Logout</button>';
 document.body.appendChild(d);
 }
-</script>  
+if(saved){
+const t=document.createElement("div");
+t.innerHTML='<br><h3>Trade</h3><button id="demoBtn" style="background:orange;padding:12px;border:0;border-radius:10px;width:39%">DEMO</button> <button id="realBtn" style="background:#333;color:white;padding:12px;border:0;border-radius:10px;width:39%">REAL</button><br><br><select id="market" style="padding:12px;width:80%;font-size:16px"><option value="R_100">Volatility 100</option><option value="R_75">Volatility 75</option><option value="R_50">Volatility 50</option><option value="R_25">Volatility 25</option><option value="R_10">Volatility 10</option></select><br><br><input id="stake" type="number" value="1" style="padding:12px;width:75%;font-size:16px;text-align:center"><br><br><button id="riseBtn" style="background:green;color:white;padding:15px;border:0;border-radius:10px;width:39%;font-size:18px">⬆ Rise</button> <button id="fallBtn" style="background:red;color:white;padding:15px;border:0;border-radius:10px;width:39%;font-size:18px">⬇ Fall</button><p id="tradeMsg">DEMO selected</p>';
+document.body.appendChild(t);
+let acct="DEMO";
+demoBtn.onclick=()=>{acct="DEMO";tradeMsg.innerText="DEMO selected";};
+realBtn.onclick=()=>{acct="REAL";tradeMsg.innerText="REAL selected ⚠️";};
+riseBtn.onclick=()=>{tradeMsg.innerText=acct+" "+market.value+" Rise $"+stake.value;};
+fallBtn.onclick=()=>{tradeMsg.innerText=acct+" "+market.value+" Fall $"+stake.value;};
+}</script>  
 </body>
 </html>
