@@ -68,7 +68,7 @@ document.getElementById("loginBtn").onclick=async()=>{
     });
     const data=await res.json();
     if(data.access_token){
-      sessionStorage.setItem("access_token",data.access_token);
+      localstorage.setItem("access_token",data.access_token);
       document.getElementById("status").innerText="✅ Logged In to RocketD";
      document.getElementById("info").innerText="Loading balance...";
 const r=await fetch("https://api.derivws.com/trading/v1/options/accounts",{headers:{Authorization:"Bearer "+data.access_token}});
@@ -84,6 +84,14 @@ document.getElementById("info").innerText=accts;
     document.getElementById("status").innerText="Error: "+e.message;
   }
 })();
+ const saved=localStorage.getItem("access_token");
+if(saved && !location.search.includes("code=")){
+document.getElementById("status").innerText="✅ Logged In to RocketD";
+document.getElementById("info").innerText="Loading balance...";
+fetch("https://api.derivws.com/trading/v1/options/accounts",{headers:{Authorization:"Bearer "+saved}}).then(r=>r.json()).then(a=>{
+document.getElementById("info").innerText=a.data.map(x=>x.account_type.toUpperCase()+" "+x.account_id+"\nBalance: "+x.balance+" "+x.currency).join("\n\n");
+}).catch(e=>{document.getElementById("info").innerText="Login expired. Tap Login again.";});
+} 
 </script>
 </body>
 </html>
