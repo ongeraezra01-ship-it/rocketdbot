@@ -73,7 +73,8 @@ document.getElementById("loginBtn").onclick=async()=>{
      document.getElementById("info").innerText="Loading balance...";
 const r=await fetch("https://api.derivws.com/trading/v1/options/accounts",{headers:{Authorization:"Bearer "+data.access_token}});
 const a=await r.json();
-document.getElementById("info").innerText=JSON.stringify(a);
+const accts=a.data.map(x=>x.account_type.toUpperCase()+" "+x.account_id+"\nBalance: "+x.balance+" "+x.currency).join("\n\n");
+document.getElementById("info").innerText=accts;
       history.replaceState({},"",REDIRECT_URI);
     }else{
       document.getElementById("status").innerText="Token error";
