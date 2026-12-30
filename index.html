@@ -70,7 +70,10 @@ document.getElementById("loginBtn").onclick=async()=>{
     if(data.access_token){
       sessionStorage.setItem("access_token",data.access_token);
       document.getElementById("status").innerText="✅ Logged In to RocketD";
-      document.getElementById("info").innerText="Login works. Next we show your balance.";
+     document.getElementById("info").innerText="Loading balance...";
+const r=await fetch("https://api.derivws.com/trading/v1/options/accounts",{headers:{Authorization:"Bearer "+data.access_token}});
+const a=await r.json();
+document.getElementById("info").innerText=JSON.stringify(a);
       history.replaceState({},"",REDIRECT_URI);
     }else{
       document.getElementById("status").innerText="Token error";
