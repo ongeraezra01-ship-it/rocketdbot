@@ -68,7 +68,7 @@ document.getElementById("loginBtn").onclick=async()=>{
     });
     const data=await res.json();
     if(data.access_token){
-      localstorage.setItem("access_token",data.access_token);
+      localStorage.setItem("access_token",data.access_token);
       document.getElementById("status").innerText="✅ Logged In to RocketD";
      document.getElementById("info").innerText="Loading balance...";
 const r=await fetch("https://api.derivws.com/trading/v1/options/accounts",{headers:{Authorization:"Bearer "+data.access_token}});
