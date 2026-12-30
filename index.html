@@ -3,45 +3,53 @@
 <head>
   <meta charset="UTF-8">
   <meta name="deriv-site-verification" content="ed45436edb442736ad22dcbc793b9d6462b39ff2fcb28183c379d1c1948793db">
-  <title>RocketD - Deriv Trading Bot</title>
-<meta name="description" content="RocketD is a Deriv trading app for Volatility indices. Login with Deriv, trade Rise and Fall on Demo and Real accounts, deposit and withdraw via Deriv Cashier.">
-
+  <title>RocketD - Trading Terminal</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
-    body { font-family: Arial, sans-serif; text-align: center; background: #0a0a1a; color: white; padding: 20px; margin: 0; }
-    button { padding: 14px 22px; font-size: 16px; background: #ff2a00; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; }
-    button:active { opacity: 0.85; }
-    .card { background: #1a1a33; padding: 20px; border-radius: 15px; margin: 20px auto; max-width: 420px; word-break: break-word; }
-    .acct-box { background: #121226; padding: 12px; border-radius: 10px; margin: 10px 0; text-align: left; border: 1px solid #2c2c54; }
-    .btn-row { display: flex; gap: 10px; justify-content: center; margin: 15px 0; }
+    body { font-family: Arial, sans-serif; text-align: center; background: #0a0a1a; color: white; padding: 15px; margin: 0; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; background: #1a1a33; padding: 12px 18px; border-radius: 12px; max-width: 480px; margin: 0 auto 15px auto; }
+    .card { background: #1a1a33; padding: 20px; border-radius: 15px; margin: 15px auto; max-width: 480px; box-sizing: border-box; }
+    button { padding: 12px 18px; font-size: 15px; background: #ff2a00; color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-row { display: flex; gap: 10px; justify-content: center; margin: 12px 0; }
     .btn-row button { flex: 1; }
     .active-demo { background: #ff9800 !important; color: #000 !important; }
     .active-real { background: #00c853 !important; color: #fff !important; }
-    .inactive-btn { background: #333 !important; color: #aaa !important; }
-    select, input { padding: 12px; width: 100%; box-sizing: border-box; font-size: 16px; border-radius: 10px; border: 1px solid #333; background: #121226; color: white; margin-bottom: 12px; text-align: center; }
+    .inactive-btn { background: #2c2c54 !important; color: #aaa !important; }
+    select, input { padding: 12px; width: 100%; box-sizing: border-box; font-size: 15px; border-radius: 10px; border: 1px solid #2c2c54; background: #121226; color: white; margin-bottom: 12px; text-align: center; }
+    .balance-badge { background: #121226; padding: 8px 14px; border-radius: 8px; border: 1px solid #2c2c54; font-weight: bold; color: #00e676; }
     .hidden { display: none; }
+    .log-box { background: #0d0d1f; padding: 12px; border-radius: 8px; font-size: 13px; text-align: left; max-height: 180px; overflow-y: auto; border: 1px solid #2c2c54; margin-top: 12px; color: #ccc; line-height: 1.5; }
+    .win { color: #00e676; font-weight: bold; }
+    .loss { color: #ff5252; font-weight: bold; }
   </style>
 </head>
 <body>
 
-  <h1>🚀 RocketD</h1>
-  <p>Your own third-party site, like BinaryTool</p>
-
-  <!-- Login & Account Card -->
-  <div class="card">
-    <h2 id="status">Not Logged In</h2>
-    <div id="info"></div>
-    <button id="loginBtn">Login with Deriv</button>
+  <!-- Top Navigation Bar -->
+  <div class="topbar">
+    <div style="font-size: 18px; font-weight: bold;">🚀 RocketD</div>
+    <div id="topBalance" class="balance-badge hidden">$0.00</div>
+    <button id="logoutBtn" class="hidden" style="background: #333; padding: 8px 12px; font-size: 13px;">Logout</button>
   </div>
 
-  <!-- Dashboard Card (Hidden until logged in) -->
+  <!-- Login Screen -->
+  <div id="loginCard" class="card">
+    <h2 id="status">Welcome to RocketD</h2>
+    <p id="info" style="color: #aaa;">Connect your account to execute trades directly on RocketD.</p>
+    <button id="loginBtn" style="width: 100%; font-size: 17px; padding: 15px;">Connect Deriv Account</button>
+  </div>
+
+  <!-- Standalone Trading Dashboard -->
   <div id="dashboard" class="card hidden">
-    <h3>Trade</h3>
+    <!-- Account Switcher -->
     <div class="btn-row">
       <button id="demoBtn" class="active-demo">DEMO</button>
       <button id="realBtn" class="inactive-btn">REAL</button>
     </div>
+    <div id="activeAcctDisplay" style="font-size: 13px; color: #aaa; margin-bottom: 15px;">Account: --</div>
 
+    <!-- Market & Trade Parameters -->
     <select id="market">
       <option value="R_100">Volatility 100 Index</option>
       <option value="R_75">Volatility 75 Index</option>
@@ -50,22 +58,30 @@
       <option value="R_10">Volatility 10 Index</option>
     </select>
 
-    <input id="stake" type="number" value="1" min="0.35" step="0.01" placeholder="Stake (USD)">
-
-    <div class="btn-row">
-      <button id="riseBtn" style="background: #00c853;">⬆ Rise</button>
-      <button id="fallBtn" style="background: #ff1744;">⬇ Fall</button>
+    <div class="btn-row" style="margin-bottom: 0;">
+      <input id="stake" type="number" value="1" min="0.35" step="0.01" placeholder="Stake ($)">
+      <select id="duration">
+        <option value="1">1 Tick</option>
+        <option value="2">2 Ticks</option>
+        <option value="5" selected>5 Ticks</option>
+        <option value="10">10 Ticks</option>
+      </select>
     </div>
 
-    <p id="tradeMsg" style="color: #ffd54f; font-weight: bold;">Ready on DEMO</p>
-
-    <hr style="border-color: #2c2c54; margin: 20px 0;">
-
+    <!-- Execution Buttons -->
     <div class="btn-row">
-      <button onclick="location.href='https://deriv.com'" style="background: #2e7d32;">💰 Deposit</button>
-      <button onclick="location.href='https://deriv.com'" style="background: #444;">🏧 Withdraw</button>
+      <button id="riseBtn" style="background: #00c853; padding: 15px;">⬆ Rise</button>
+      <button id="fallBtn" style="background: #ff1744; padding: 15px;">⬇ Fall</button>
     </div>
-    <button id="logoutBtn" style="background: white; color: black; width: 100%; margin-top: 10px;">Logout</button>
+
+    <!-- Live Execution Log -->
+    <div id="tradeLog" class="log-box">Ready to execute trades on RocketD...</div>
+
+    <!-- Cashier Popup Triggers -->
+    <div class="btn-row" style="margin-top: 18px;">
+      <button onclick="openCashierPopup('deposit')" style="background: #1b5e20; font-size: 13px;">💰 Deposit</button>
+      <button onclick="openCashierPopup('withdrawal')" style="background: #2c2c54; font-size: 13px;">🏧 Withdraw</button>
+    </div>
   </div>
 
   <script>
@@ -74,6 +90,19 @@
 
     let userAccounts = { demo: null, real: null };
     let selectedType = "demo";
+    let activeSocket = null;
+    let connectedAccountId = null;
+
+    function logMsg(msg, className = "") {
+      const box = document.getElementById("tradeLog");
+      const time = new Date().toLocaleTimeString();
+      box.innerHTML = `<div class="${className}">[${time}] ${msg}</div>` + box.innerHTML;
+    }
+
+    function openCashierPopup(action) {
+      window.open(`https://deriv.com{action}`, "DerivCashier", "width=480,height=720,scrollbars=yes");
+      logMsg(`Opened ${action} window.`);
+    }
 
     function randomString(len) {
       const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
@@ -87,7 +116,7 @@
         .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
 
-    // 1. Start OAuth Login
+    // 1. OAuth Login
     document.getElementById("loginBtn").onclick = async () => {
       const verifier = randomString(64);
       const state = randomString(32);
@@ -106,134 +135,95 @@
       window.location.href = url.toString();
     };
 
-    // 2. Load Accounts & Render Dashboard
+    // 2. Load Accounts & Refresh Balance
+    async function refreshAccounts(token) {
+      const res = await fetch("https://derivws.com", {
+        headers: { Authorization: "Bearer " + token }
+      });
+      const result = await res.json();
+      if (!res.ok || !result.data) throw new Error("Session expired");
+
+      userAccounts.demo = result.data.find(a => a.account_type === "demo") || null;
+      userAccounts.real = result.data.find(a => a.account_type === "real") || null;
+
+      const current = userAccounts[selectedType];
+      if (current) {
+        document.getElementById("topBalance").innerText = `${current.balance} ${current.currency}`;
+      }
+    }
+
     async function loadDashboard(token) {
+      document.getElementById("status").innerText = "Loading RocketD...";
       document.getElementById("loginBtn").classList.add("hidden");
-      document.getElementById("status").innerText = "✅ Logged In to RocketD";
-      document.getElementById("info").innerText = "Loading accounts...";
 
       try {
-        const res = await fetch("https://derivws.com", {
-          headers: { Authorization: "Bearer " + token }
-        });
-        const result = await res.json();
-
-        if (!res.ok || !result.data) {
-          throw new Error("Session expired");
-        }
-
-        // Map demo and real accounts
-        userAccounts.demo = result.data.find(a => a.account_type === "demo") || null;
-        userAccounts.real = result.data.find(a => a.account_type === "real") || null;
-
-        document.getElementById("info").innerHTML = result.data.map(x => `
-          <div class="acct-box">
-            <strong>${x.account_type.toUpperCase()}</strong> (${x.account_id})<br>
-            Balance: <strong>${x.balance} ${x.currency}</strong>
-          </div>
-        `).join("");
-
-        // Show trading dashboard immediately
+        await refreshAccounts(token);
+        document.getElementById("loginCard").classList.add("hidden");
         document.getElementById("dashboard").classList.remove("hidden");
-        updateAccountSelection("demo");
+        document.getElementById("topBalance").classList.remove("hidden");
+        document.getElementById("logoutBtn").classList.remove("hidden");
 
+        await updateAccountSelection("demo");
       } catch (err) {
         localStorage.removeItem("access_token");
-        document.getElementById("status").innerText = "Not Logged In";
-        document.getElementById("info").innerText = "Session expired. Please log in again.";
-        document.getElementById("loginBtn").classList.remove("hidden");
+        document.getElementById("loginCard").classList.remove("hidden");
         document.getElementById("dashboard").classList.add("hidden");
+        document.getElementById("status").innerText = "Session Expired";
+        document.getElementById("info").innerText = "Please reconnect your account.";
+        document.getElementById("loginBtn").classList.remove("hidden");
       }
     }
 
-    // 3. Account Switcher Logic
-    function updateAccountSelection(type) {
-      selectedType = type;
-      const demoBtn = document.getElementById("demoBtn");
-      const realBtn = document.getElementById("realBtn");
-      const activeAcct = userAccounts[type];
-
-      if (type === "demo") {
-        demoBtn.className = "active-demo";
-        realBtn.className = "inactive-btn";
-      } else {
-        demoBtn.className = "inactive-btn";
-        realBtn.className = "active-real";
+    // 3. Connect Authenticated WebSocket for Selected Account
+    async function getAccountWebSocket(accountId) {
+      if (activeSocket && activeSocket.readyState === WebSocket.OPEN && connectedAccountId === accountId) {
+        return activeSocket;
       }
 
-      const acctLabel = activeAcct ? `${type.toUpperCase()} (${activeAcct.account_id})` : `${type.toUpperCase()} (Not found)`;
-      document.getElementById("tradeMsg").innerText = `Selected: ${acctLabel}`;
-    }
+      if (activeSocket) {
+        activeSocket.close();
+        activeSocket = null;
+      }
 
-    document.getElementById("demoBtn").onclick = () => updateAccountSelection("demo");
-    document.getElementById("realBtn").onclick = () => updateAccountSelection("real");
+      const token = localStorage.getItem("access_token");
+      const otpRes = await fetch(`https://derivws.com{accountId}/otp`, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token }
+      });
+      const otpData = await otpRes.json();
 
-    // Placeholder Trade Buttons (Ready for API wiring next)
-    document.getElementById("riseBtn").onclick = () => {
-      const acct = userAccounts[selectedType];
-      if (!acct) return alert("No " + selectedType + " account available.");
-      document.getElementById("tradeMsg").innerText = `Ready to buy RISE on ${acct.account_id} | ${market.value} | $${stake.value}`;
-    };
+      if (!otpRes.ok || !otpData.data || !otpData.data.url) {
+        throw new Error(otpData.errors?.[0]?.message || "Failed to open trading socket");
+      }
 
-    document.getElementById("fallBtn").onclick = () => {
-      const acct = userAccounts[selectedType];
-      if (!acct) return alert("No " + selectedType + " account available.");
-      document.getElementById("tradeMsg").innerText = `Ready to buy FALL on ${acct.account_id} | ${market.value} | $${stake.value}`;
-    };
-
-    document.getElementById("logoutBtn").onclick = () => {
-      localStorage.removeItem("access_token");
-      location.reload();
-    };
-
-    // 4. Handle OAuth Callback or Existing Session on Load
-    (async () => {
-      const params = new URLSearchParams(location.search);
-      const code = params.get("code");
-
-      if (code) {
-        document.getElementById("status").innerText = "Completing login...";
-        document.getElementById("loginBtn").classList.add("hidden");
-
-        const body = new URLSearchParams({
-          grant_type: "authorization_code",
-          client_id: CLIENT_ID,
-          code: code,
-          redirect_uri: REDIRECT_URI,
-          code_verifier: sessionStorage.getItem("verifier") || ""
-        });
-
-        try {
-          const res = await fetch("https://deriv.com", {
-            method: "POST",
-            headers: { "Content-Type": "application/x-www-form-urlencoded" },
-            body: body
-          });
-          const data = await res.json();
-
-          if (data.access_token) {
-            localStorage.setItem("access_token", data.access_token);
-            history.replaceState({}, "", REDIRECT_URI);
-            await loadDashboard(data.access_token);
-          } else {
-            document.getElementById("status").innerText = "Token error";
-            document.getElementById("info").innerText = JSON.stringify(data);
-            document.getElementById("loginBtn").classList.remove("hidden");
+      return new Promise((resolve, reject) => {
+        const ws = new WebSocket(otpData.data.url);
+        ws.onopen = () => {
+          activeSocket = ws;
+          connectedAccountId = accountId;
+          ws.onmessage = handleSocketMessage;
+          resolve(ws);
+        };
+        ws.onerror = () => reject(new Error("WebSocket connection failed"));
+        ws.onclose = () => {
+          if (connectedAccountId === accountId) {
+            activeSocket = null;
+            connectedAccountId = null;
           }
-        } catch (e) {
-          document.getElementById("status").innerText = "Login Error: " + e.message;
-          document.getElementById("loginBtn").classList.remove("hidden");
-        }
+        };
+      });
+    }
+
+    // 4. Handle Incoming Trade Results & Settlements
+    function handleSocketMessage(event) {
+      const msg = JSON.parse(event.data);
+
+      if (msg.error) {
+        logMsg(`❌ Error: ${msg.error.message}`, "loss");
+        setButtonsDisabled(false);
         return;
       }
 
-      const savedToken = localStorage.getItem("access_token");
-      if (savedToken) {
-        await loadDashboard(savedToken);
-      }
-    })();
-  </script>
-</body>
-</html>
+      if (msg.msg_type === "buy") {
+        const buyInfo = msg.buy;
 
-</html>
