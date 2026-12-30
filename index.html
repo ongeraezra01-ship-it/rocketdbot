@@ -1,21 +1,85 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html>
 <head>
-  <meta charset="utf-8"><meta name="deriv-site-verification" content="5be19cc5ea94f8f17c9b506fb427d17aab0daf7d2090acdb46c46ceaac1e4ac4">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RocketDBot</title>
-  <style>
-    :root { color-scheme: dark; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #080d1a; color: #eef4ff; font-family: system-ui, sans-serif; }
-    main { width: min(680px, calc(100% - 48px)); text-align: center; }
-    h1 { margin: 0 0 12px; font-size: clamp(2.5rem, 10vw, 5rem); }
-    p { color: #9eb1d0; }
-  </style>
+<title>RocketD</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body{font-family:Arial;text-align:center;background:#0a0a1a;color:white;padding:20px}
+button{padding:15px 25px;font-size:18px;background:#ff2a00;color:white;border:none;border-radius:10px}
+.card{background:#1a1a33;padding:20px;border-radius:15px;margin-top:20px;word-break:break-all}
+</style>
 </head>
 <body>
-  <main>
-    <h1>RocketDBot</h1>
-    <p>Website is live.</p>
-  </main>
+<h1>🚀 RocketD</h1>
+<p>Your own third-party site, like BinaryTool</p>
+<div class="card">
+<h2 id="status">Not Logged In</h2>
+<p id="info"></p>
+<button id="loginBtn">Login with Deriv</button>
+</div>
+<script>
+const CLIENT_ID = "35nEJXS8pMck6VDQ5mRyv";
+const REDIRECT_URI = "https://rocketdbot.duckdns.org/";
+
+function randomString(len){
+  const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
+  const arr=crypto.getRandomValues(new Uint8Array(len));
+  return Array.from(arr,x=>chars[x%chars.length]).join("");
+}
+async function makeChallenge(verifier){
+  const hash=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(verifier));
+  return btoa(String.fromCharCode(...new Uint8Array(hash))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+}
+
+document.getElementById("loginBtn").onclick=async()=>{
+  const verifier=randomString(64);
+  const state=randomString(32);
+  sessionStorage.setItem("verifier",verifier);
+  sessionStorage.setItem("state",state);
+  const challenge=await makeChallenge(verifier);
+  const url=new URL("https://auth.deriv.com/oauth2/auth");
+  url.searchParams.set("response_type","code");
+  url.searchParams.set("client_id",CLIENT_ID);
+  url.searchParams.set("redirect_uri",REDIRECT_URI);
+  url.searchParams.set("scope","trade");
+  url.searchParams.set("state",state);
+  url.searchParams.set("code_challenge",challenge);
+  url.searchParams.set("code_challenge_method","S256");
+  window.location.href=url.toString();
+};
+
+(async()=>{
+  const params=new URLSearchParams(location.search);
+  const code=params.get("code");
+  if(!code) return;
+  document.getElementById("status").innerText="Deriv sent you back. Getting token...";
+  const body=new URLSearchParams({
+    grant_type:"authorization_code",
+    client_id:CLIENT_ID,
+    code:code,
+    redirect_uri:REDIRECT_URI,
+    code_verifier:sessionStorage.getItem("verifier")||""
+  });
+  try{
+    const res=await fetch("https://auth.deriv.com/oauth2/token",{
+      method:"POST",
+      headers:{"Content-Type":"application/x-www-form-urlencoded"},
+      body:body
+    });
+    const data=await res.json();
+    if(data.access_token){
+      sessionStorage.setItem("access_token",data.access_token);
+      document.getElementById("status").innerText="✅ Logged In to RocketD";
+      document.getElementById("info").innerText="Login works. Next we show your balance.";
+      history.replaceState({},"",REDIRECT_URI);
+    }else{
+      document.getElementById("status").innerText="Token error";
+      document.getElementById("info").innerText=JSON.stringify(data);
+    }
+  }catch(e){
+    document.getElementById("status").innerText="Error: "+e.message;
+  }
+})();
+</script>
 </body>
 </html>
